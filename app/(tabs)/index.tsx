@@ -1,98 +1,130 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from "react";
+import { View, Text, StyleSheet, Button, Alert, Image } from "react-native";
+import { Picker } from "@react-native-picker/picker";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function Index() {
+  const [produto, setProduto] = useState<string>("Hambúrguer");
+  const [bebida, setBebida] = useState<string>("Refrigerante");
 
-export default function HomeScreen() {
+  const precosProdutos: any = {
+    "Hambúrguer": 15,
+    "Pizza": 20,
+    "Hot Dog": 10,
+  };
+
+  const precosBebidas: any = {
+    "Refrigerante": 5,
+    "Suco": 6,
+    "Água": 3,
+  };
+
+  const total =
+    precosProdutos[produto] + precosBebidas[bebida];
+
+  function confirmarPedido() {
+    Alert.alert(
+      "Pedido Confirmado",
+      `Pedido: ${produto} + ${bebida}\nTotal: R$ ${total}`
+    );
+  }
+
+  function imagemProduto() {
+    switch (produto) {
+      case "Hambúrguer":
+      return "https://img.icons8.com/color/96/hamburger.png";
+    case "Pizza":
+      return "https://img.icons8.com/color/96/pizza.png";
+    case "Hot Dog":
+      return "https://img.icons8.com/color/96/hot-dog.png";
+    }
+  }
+
+  function imagemBebida() {
+    switch (bebida) {
+      case "Refrigerante":
+      return "https://img.icons8.com/color/96/soda-can.png";
+    case "Suco":
+      return "https://img.icons8.com/color/96/orange-juice.png";
+    case "Água":
+      return "https://img.icons8.com/color/96/bottle-of-water.png";
+    }
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <Text style={styles.titulo}>🍔 Faça seu pedido</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* PRODUTO */}
+      <Text style={styles.label}>Escolha o produto:</Text>
+      <Picker
+        selectedValue={produto}
+        onValueChange={(itemValue) => setProduto(itemValue)}
+      >
+        <Picker.Item label="Hambúrguer" value="Hambúrguer" />
+        <Picker.Item label="Pizza" value="Pizza" />
+        <Picker.Item label="Hot Dog" value="Hot Dog" />
+      </Picker>
+
+      <Image source={{ uri: imagemProduto() }} style={styles.img} />
+
+      {/* BEBIDA */}
+      <Text style={styles.label}>Escolha a bebida:</Text>
+      <Picker
+        selectedValue={bebida}
+        onValueChange={(itemValue) => setBebida(itemValue)}
+      >
+        <Picker.Item label="Refrigerante" value="Refrigerante" />
+        <Picker.Item label="Suco" value="Suco" />
+        <Picker.Item label="Água" value="Água" />
+      </Picker>
+
+      <Image source={{ uri: imagemBebida() }} style={styles.img} />
+
+      {/* RESULTADO */}
+      <Text style={styles.resultado}>
+        Pedido: {produto} + {bebida}
+      </Text>
+
+      <Text style={styles.total}>
+        Total: R$ {total}
+      </Text>
+
+      <Button title="Confirmar Pedido" onPress={confirmarPedido} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: "#fff",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  titulo: {
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 20,
+    color: "#000",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  label: {
+    marginTop: 10,
+    fontSize: 16,
+    fontWeight: "500",
+  },
+  resultado: {
+    fontSize: 18,
+    marginTop: 20,
+  },
+  total: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "green",
+    marginVertical: 10,
+  },
+  img: {
+    width: 80,
+    height: 80,
+    alignSelf: "center",
+    marginVertical: 10,
   },
 });
